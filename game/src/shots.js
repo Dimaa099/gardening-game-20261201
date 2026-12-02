@@ -269,11 +269,13 @@ export function stageShot(state, name) {
   return { screen: SCREEN_PLAY, phase: 0.2 };
 }
 
-// The opening days, shared by every later scene: till two beds, plant a
-// mixed first sowing, water, and sleep twice, so Day 3 shows crops at
-// several stages of growth at once.
+// The opening days, shared by every later scene: till all four beds, plant
+// a mixed first sowing, water, and sleep twice, so Day 3 shows crops at
+// several stages of growth in every bed at once. The staged garden starts
+// with a full seed pouch (24 seeds, one per plot) so no bed sits empty.
 function stageStart(state) {
   tillAll(state);
+  state.seeds = { tomato: 8, carrot: 5, pumpkin: 3, sunflower: 4, strawberry: 4 };
   useTool(state, 'seed:tomato');
   for (let i = 0; i < 6; i += 1) usePlot(state, state.garden.plots[i]);
   useTool(state, 'seed:carrot');
@@ -287,6 +289,17 @@ function stageStart(state) {
   for (let i = 12; i < 14; i += 1) usePlot(state, state.garden.plots[i]);
   useTool(state, 'seed:pumpkin');
   for (let i = 14; i < 16; i += 1) usePlot(state, state.garden.plots[i]);
+  // The fourth bed, sown on Day 2: one of each crop, a night behind the rest.
+  useTool(state, 'seed:sunflower');
+  for (const i of [16, 21]) usePlot(state, state.garden.plots[i]);
+  useTool(state, 'seed:strawberry');
+  for (const i of [17, 22]) usePlot(state, state.garden.plots[i]);
+  useTool(state, 'seed:tomato');
+  for (const i of [18, 23]) usePlot(state, state.garden.plots[i]);
+  useTool(state, 'seed:pumpkin');
+  usePlot(state, state.garden.plots[19]);
+  useTool(state, 'seed:carrot');
+  usePlot(state, state.garden.plots[20]);
   waterAll(state);
   advanceDay(state);
   waterAll(state);

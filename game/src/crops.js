@@ -35,7 +35,7 @@ export function plantSeed(state, plot, kind) {
   if (!plot.tilled) return 'Till this soil with the hoe first.';
   if (plot.crop) return 'Something already grows here.';
   if (plot.weed) return 'Clear the weed with the hoe first.';
-  if ((state.seeds[kind] ?? 0) <= 0) return `No ${CROPS[kind].name.toLowerCase()} seeds left — buy more at the stall (S).`;
+  if ((state.seeds[kind] ?? 0) <= 0) return `No ${CROPS[kind].name.toLowerCase()} seeds left — buy more at the stall (B).`;
   state.seeds[kind] -= 1;
   plot.crop = kind;
   plot.stage = 0;

@@ -28,7 +28,7 @@ the soil watered, and sell the harvest at the market stall.
 - **Bees** — a sunflower in bloom lends its bees to the beds beside it, so
   neighbours grow twice as fast.
 - **Sell** — harvest ripe crops and sell the basket at the market stall.
-  The seed shop (S) restocks every pouch.
+  The seed shop (B) restocks every pouch.
 
 ## How to play
 
@@ -39,7 +39,7 @@ the soil watered, and sell the harvest at the market stall.
 | 1 / 2 | Hoe / watering can |
 | 3–7 | Seed pouches: tomato, carrot, pumpkin, sunflower, strawberry |
 | E | Harvest the nearest ripe crop |
-| S | Seed shop |
+| B | Seed shop |
 | Space | Sleep — the night grows watered crops |
 | H | Help |
 | P | Pause |

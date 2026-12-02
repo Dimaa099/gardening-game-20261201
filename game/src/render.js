@@ -3,7 +3,7 @@
 // with her watering can in hand — and the interface stays tidy around it:
 // coins and the goal up top, seed and harvest stores on the left, the
 // season's calendar on the right, the toolbelt along the bottom.
-import { VIEW, GARDEN, HUD, CROPS, CROP_ORDER, TOOLS, SEASONS, DAYS_PER_SEASON, TOTAL_DAYS, GOAL_COINS, POND, STALL, SHED, COMPOST, seasonOf, dayInSeason } from './config.js';
+import { VIEW, GARDEN, HUD, CROPS, CROP_ORDER, TOOLS, SEASONS, DAYS_PER_SEASON, TOTAL_DAYS, GOAL_COINS, CAN, POND, STALL, SHED, COMPOST, seasonOf, dayInSeason } from './config.js';
 import { clamp, lerp } from './random.js';
 import { plotCentre } from './world.js';
 import { isMature, cropDef, stageName } from './crops.js';
@@ -532,12 +532,12 @@ function drawTopBar(ctx, state) {
   ctx.fill();
   text(ctx, `Goal $${state.earned} / $${GOAL_COINS}`, gx + goalW + 10, gy + 7, 13, '#fff8e7', 'left', 'normal');
   // Watering can level.
-  text(ctx, `💧 Can ${state.water}/10`, 1060, 30, 16, '#9fd4f5', 'right');
+  text(ctx, `💧 Can ${state.water}/${CAN.capacity}`, 1060, 30, 16, '#9fd4f5', 'right');
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   rr(ctx, 960, 46, 100, 10, 5);
   ctx.fill();
   ctx.fillStyle = '#3fa7e8';
-  rr(ctx, 960, 46, 100 * (state.water / 10), 10, 5);
+  rr(ctx, 960, 46, 100 * (state.water / CAN.capacity), 10, 5);
   ctx.fill();
   const layout = layoutHud();
   for (const b of [layout.helpBtn, layout.pauseBtn]) {
@@ -665,7 +665,7 @@ function drawToolbelt(ctx, state) {
       const n = state.seeds[tool.id.slice(5)] ?? 0;
       text(ctx, `×${n}`, slot.x + 8, slot.y + 12, 10, active ? '#7a2d12' : '#e8c98a', 'left');
     }
-    if (tool.id === 'can') text(ctx, `${state.water}/10`, slot.x + 8, slot.y + 12, 10, active ? '#7a2d12' : '#e8c98a', 'left');
+    if (tool.id === 'can') text(ctx, `${state.water}/${CAN.capacity}`, slot.x + 8, slot.y + 12, 10, active ? '#7a2d12' : '#e8c98a', 'left');
   }
   const shop = layout.shopBtn, sleep = layout.sleepBtn;
   rr(ctx, shop.x, shop.y, shop.w, shop.h, 8);
@@ -675,7 +675,7 @@ function drawToolbelt(ctx, state) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
   text(ctx, '🛒 Shop', shop.x + shop.w / 2, shop.y + 20, 14, '#fff', 'center');
-  text(ctx, 'key S', shop.x + shop.w / 2, shop.y + 44, 11, '#d8f0dd', 'center', 'normal');
+  text(ctx, 'key B', shop.x + shop.w / 2, shop.y + 44, 11, '#d8f0dd', 'center', 'normal');
   rr(ctx, sleep.x, sleep.y, sleep.w, sleep.h, 8);
   ctx.fillStyle = '#4a3a7d';
   ctx.fill();
@@ -701,7 +701,6 @@ function drawToasts(ctx, state) {
   for (const t of state.toasts) {
     const a = clamp(1 - t.t / t.life + 0.4, 0, 1);
     ctx.globalAlpha = a;
-    const w = ctx.measureText(t.text).width + 28;
     ctx.font = 'bold 14px system-ui, sans-serif';
     const mw = ctx.measureText(t.text).width + 28;
     rr(ctx, 640 - mw / 2, y, mw, 28, 14);
@@ -752,7 +751,7 @@ function drawTitle(ctx, state) {
     ['Click a plot', 'Hoe · water · plant · harvest with the selected tool'],
     ['1–7', 'Pick a tool: hoe, watering can, five seed pouches'],
     ['E', 'Harvest the nearest ripe crop'],
-    ['S', 'Seed shop — buy more seeds with your coins'],
+    ['B', 'Seed shop — buy more seeds with your coins'],
     ['Space', 'Sleep — the night grows watered crops'],
   ];
   let y = 320;
@@ -770,7 +769,7 @@ function drawShop(ctx, state) {
   overlayDim(ctx);
   panel(ctx, 340, 150, 600, 470);
   text(ctx, '🛒 Seed shop', 640, 190, 28, '#7a4a21', 'center');
-  text(ctx, `Your coins: $${state.coins}  ·  press S or Esc to close`, 640, 222, 14, INK, 'center', 'normal');
+  text(ctx, `Your coins: $${state.coins}  ·  press B or Esc to close`, 640, 222, 14, INK, 'center', 'normal');
   let y = 268;
   for (const kind of CROP_ORDER) {
     const def = CROPS[kind];

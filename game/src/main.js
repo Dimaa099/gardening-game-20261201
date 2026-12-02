@@ -157,6 +157,29 @@ function handleClick() {
     input.consumeClick();
     return; // R restarts from the end screens
   }
+  // A click on the shop or help panel must not reach the garden behind it.
+  if (state.shopOpen) {
+    if (handleShopClick()) return;
+    if (handleHudClick()) return;
+    input.consumeClick();
+    return;
+  }
+  if (state.helpOpen) {
+    if (handleHudClick()) return;
+    input.consumeClick();
+    return;
+  }
+  // While paused, only the Pause button itself answers a click.
+  if (state.paused) {
+    const layout = layoutHud();
+    const mx = input.clickX, my = input.clickY;
+    const pb = layout.pauseBtn;
+    input.consumeClick();
+    if (mx >= pb.x && mx <= pb.x + pb.w && my >= pb.y && my <= pb.y + pb.h) {
+      state.paused = false;
+    }
+    return;
+  }
   if (handleShopClick()) return;
   if (handleHudClick()) return;
   // Garden click: the tool works where she points.
@@ -205,7 +228,14 @@ input.onKey = (code) => {
   }
   if (code === 'KeyP') { state.paused = !state.paused; return; }
   if (state.paused) return;
-  if (code === 'KeyS') { state.shopOpen = !state.shopOpen; state.helpOpen = false; state.sfx.tick(); return; }
+  // While the shop or help panel is open, only its own keys answer —
+  // Space must not sleep the day and E must not harvest behind the panel.
+  if (state.shopOpen || state.helpOpen) {
+    if (code === 'KeyB') { state.shopOpen = false; state.helpOpen = false; state.sfx.tick(); }
+    else if (code === 'KeyH') { state.shopOpen = false; state.helpOpen = !state.helpOpen; }
+    return;
+  }
+  if (code === 'KeyB') { state.shopOpen = !state.shopOpen; state.helpOpen = false; state.sfx.tick(); return; }
   if (code === 'KeyH') { state.helpOpen = !state.helpOpen; return; }
   if (code === 'Space') { doSleep(); return; }
   if (code === 'KeyE') {
